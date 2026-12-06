@@ -51,6 +51,16 @@ public abstract class InGameHudMixin extends DrawContext {
         String plain = betaplayerlist$stripColors(message).trim();
         String lower = plain.toLowerCase();
 
+        // Plugin format (preferred, deterministic):
+        // "[BPL] Players(2): foo, bar"
+        if (lower.startsWith("[bpl] players(") && plain.contains(":")) {
+            String namesPart = plain.substring(plain.indexOf(':') + 1).trim();
+            betaplayerlist$setServerPlayers(namesPart);
+            betaplayerlist$awaitingList = false;
+            ci.cancel();
+            return;
+        }
+
         // Common vanilla/bukkit formats:
         // "Connected players: foo, bar"
         // "There are 2/20 players online:" (sometimes followed by names line)
